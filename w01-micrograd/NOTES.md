@@ -8,6 +8,15 @@
 ## Key result (one number + one plot)
 
 
+## Reproduction record
+
+- Exact command:
+- Seed:
+- Device:
+- Data/source version:
+- Learner-authored correctness check + result:
+
+
 ## What broke
 
 

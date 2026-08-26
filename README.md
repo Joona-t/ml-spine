@@ -47,17 +47,46 @@ Reference repos: [nn-zero-to-hero](https://github.com/karpathy/nn-zero-to-hero),
 
 ## Environment
 
+Supported target: Apple-silicon macOS (Darwin arm64) with CPython 3.12, as
+requested by `.python-version`. `brew install swig` is the explicit
+system-level prerequisite. The first locked sync may download CPython and
+packages from their registries; uv may write its user cache, and the project
+may write the ignored repository-local `.venv` and `.trackio`. It does not
+rewrite `uv.lock` or mutate a shell profile.
+
 ```bash
 brew install swig
-uv sync                       # Python 3.12, torch (MPS), gymnasium[box2d], mlx, mlx-lm, trackio
-# verification gates:
-uv run python -c "import torch; print('MPS:', torch.backends.mps.is_available())"
-uv run python -c "import gymnasium as g; g.make('LunarLander-v3'); print('box2d OK')"
-uv run python -c "import mlx.core as mx; print('MLX:', mx.default_device())"
-uv run python -c "import trackio; print('trackio OK')"
+uv lock --check
+uv sync --locked              # Python 3.12, torch (MPS), gymnasium[box2d], mlx, mlx-lm, trackio
+
+# Current-shell-only local tracking and MPS fallback; these do not edit a profile.
+export PYTORCH_ENABLE_MPS_FALLBACK=1
+export TRACKIO_DIR="$PWD/.trackio"
+unset TRACKIO_SPACE_ID TRACKIO_SERVER_URL TRACKIO_WRITE_TOKEN
+
+# Fail-closed runtime gates:
+uv pip check
+uv run --locked python -c "import torch; print(torch.__version__); raise SystemExit(0 if torch.backends.mps.is_available() else 1)"
+uv run --locked python -c "import atexit, gymnasium as gym; print(gym.__version__); env = gym.make('LunarLander-v3'); atexit.register(env.close); obs, _ = env.reset(seed=0); assert obs.shape == (8,), obs.shape; env.close()"
+uv run --locked python -c "import importlib.metadata as metadata; import mlx.core as mx; x = mx.array([1, 2]); y = mx.sum(x); mx.eval(y); print(metadata.version('mlx'), mx.default_device(), y.item())"
+uv run --locked python -c "import importlib.metadata as metadata; import trackio; print(metadata.version('trackio'))"
 ```
 
-Tracking: `import trackio as wandb; wandb.init(project="ml-spine")`, dashboard via `trackio show`.
+Each gate must exit successfully; an unavailable capability or failed lifecycle
+check is an immediate stop. These are runtime checks, not learner correctness
+tests. Joona owns every exercise-specific correctness check and result.
+
+Tracking is local-only for this spine. After the exports above, use
+`import trackio as wandb; wandb.init(project="ml-spine")` when an exercise needs
+tracking. `trackio show` starts a local listener and may write dashboard data
+under `TRACKIO_DIR`; stop that process when finished. Remote sync, Spaces, and
+hosted servers require a separate future decision and are out of scope here.
+For safe cleanup, stop `trackio show` first. The `.venv` is reproducible and may
+be removed only after confirming that the command is running from this exact
+repository path. Retain `.trackio` or back it up before any intentional discard:
+it may contain valuable experiment history. Do not delete `.trackio` as routine
+cleanup; discard it only when the learner explicitly chooses to lose that
+history, then rerun the locked bootstrap when needed.
 
 ## Rules
 

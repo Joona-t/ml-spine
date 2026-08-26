@@ -27,7 +27,8 @@ instincts. Joona set this rule deliberately; honoring it IS the help.
 - No meta-tools, frameworks, CI, Makefiles, or progress-tracker apps. Tooling urges → one line in IDEAS.md, then back to work.
 - Max 3 `.py`/`.ipynb` files per week folder. A 4th file = scaffolding-displacement tripwire: stop, ship the artifact as-is.
 - A week is DONE when: the artifact runs, NOTES.md is written (≤500 words), a README index row is added, and git tag `wNN` is pushed. A week without a tagged artifact did not happen.
-- NOTES.md template: *What I built / Key result (one number + one plot) / What broke / One thing I understand now that I didn't / 5-question cold self-quiz (Claude generates, Joona answers cold).*
+- NOTES.md template: *What I built / Key result (one number + one plot) / Reproduction record (exact command, seed, device, data/source version, learner-authored correctness check + result) / What broke / One thing I understand now that I didn't / 5-question cold self-quiz (Claude generates, Joona answers cold).*
 - RL training runs on CPU — tiny MLPs are faster on CPU than MPS.
-- `PYTORCH_ENABLE_MPS_FALLBACK=1` is expected in the shell profile.
+- `PYTORCH_ENABLE_MPS_FALLBACK=1` may be set for the current shell only; never
+  add it to a shell profile from this repo's setup.
 - Watch → close the video → rebuild from memory → diff against the original. Never code along.
